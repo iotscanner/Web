@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>Добро пожаловать в CoinKeeper Web</h2>
+        <p>Ваш личный помощник в учете финансов.</p>
+        
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-success text-white">Текущий баланс</div>
+            <div class="card-body">
+                <h3 class="card-title">{{ "%.2f"|format(balance) }} RUB</h3>
+                {% if usd_balance is not none %}
+                <p class="card-text text-muted">~ {{ "%.2f"|format(usd_balance) }} USD</p>
+                {% endif %}
+                {% if eur_balance is not none %}
+                <p class="card-text text-muted">~ {{ "%.2f"|format(eur_balance) }} EUR</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <h4>Последние транзакции</h4>
+        <ul class="list-group">
+            {% for t in transactions %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>{{ t.category_ref.name }}</strong>
+                    <br>
+                    <small class="text-muted">{{ t.date.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                <span class="badge bg-{{ 'success' if t.category_ref.type == 'income' else 'danger' }} rounded-pill">
+                    {{ '+' if t.category_ref.type == 'income' else '-' }}{{ t.amount }}
+                </span>
+            </li>
+            {% else %}
+            <li class="list-group-item text-muted">Нет транзакций</li>
+            {% endfor %}
+        </ul>
+        <a href="{{ url_for('main.transactions') }}" class="btn btn-outline-primary mt-3 w-100">Все транзакции</a>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <canvas id="expensesChart" width="400" height="150"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Заглушка для круговой диаграммы расходов за месяц
+    // В полной версии здесь должен быть AJAX запрос к API для получения статистики
+    const ctx = document.getElementById('expensesChart').getContext('2d');
+    const expensesChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Пример: Продукты', 'Пример: Транспорт'],
+            datasets: [{
+                label: 'Расходы',
+                data: [5000, 1500],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.2)',
+                    'rgba(54, 162, 235, 0.2)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Расходы (Пример графика)'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
